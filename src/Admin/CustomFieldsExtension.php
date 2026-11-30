@@ -235,7 +235,8 @@ final class CustomFieldsExtension
 
         foreach ($this->fields->fields($model) as $definition) {
             $fields[$definition->code] = [
-                'filter' => $definition->filterable && ($definition->column !== null || $definition->isIndexed()),
+                // Saving a definition drops the flag where no index can be.
+                'filter' => $definition->filterable,
                 'sort' => $this->sortable($definition),
                 'value' => fn (Model $record): mixed => $this->fields->value($record, $definition),
             ];

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Atrium\CustomFields\Tests\Feature;
 
+use Atrium\Admin\Hooks\Hooks;
 use Atrium\Brands\Models\Brand;
 use Atrium\Catalog\Models\Product;
 use Atrium\CustomFields\Admin\CustomFieldsExtension;
@@ -81,7 +82,16 @@ final class SiteDataTest extends TestCase
             'story' => [false, false],
             'weight' => [true, true],
         ], $flags);
+        // The definitions have no custom fields, whatever the table says.
+        $this->field('note', 'number', ['module' => (new CustomField)->getMorphClass()]);
         $this->assertSame([], $this->app->make(CustomFieldsExtension::class)->dataFields(CustomField::class));
+
+        // What another package told the data blocks stays.
+        $other = ['filter' => false, 'sort' => false, 'value' => static fn (): null => null];
+        $told = $this->app->make(Hooks::class)->apply(Sources::FIELDS, ['other' => $other], Product::class);
+
+        $this->assertSame($other, $told['other']);
+        $this->assertTrue($told['weight']['filter']);
 
         $fields = array_map(static fn (DataField $field): array => [$field->filterable, $field->sortable], $this->source()->fields());
 
