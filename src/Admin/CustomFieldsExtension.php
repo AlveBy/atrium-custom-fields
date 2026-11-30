@@ -35,12 +35,14 @@ use Atrium\CustomFields\Models\CustomField;
 use Atrium\CustomFields\Models\CustomFieldTab;
 use Atrium\CustomFields\Query\CustomQuery;
 use Atrium\CustomFields\Support\ModuleList;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Custom fields in the admin: on the module's form (the chosen tab), in its
- * list, in the API and in the MCP tools, through the core's filter hooks.
+ * list, in the API and in the MCP tools, through the core's filter hooks —
+ * and in the theme's data blocks on the site.
  */
 final class CustomFieldsExtension
 {
@@ -64,6 +66,7 @@ final class CustomFieldsExtension
         Hook::filter('atrium.query.filter', static fn (bool $done, Builder $query, string $name, mixed $value): bool => $done || $self()->filter($query, $name, $value));
         Hook::filter('atrium.query.sort', static fn (bool $done, Builder $query, string $name, string $direction): bool => $done || $self()->sort($query, $name, $direction));
         Hook::filter('atrium.query.search', static fn (bool $done, Builder $query, string $name, string $search): bool => $done || $self()->search($query, $name, $search));
+        Hook::filter('atrium.site.data.fields', static fn (array $fields, string $model): array => [...$fields, ...$self()->dataFields($model)]);
     }
 
     public function fields(string $model): array
@@ -214,6 +217,31 @@ final class CustomFieldsExtension
         }
 
         return $data;
+    }
+
+    /**
+     * Whether the theme's data blocks may filter and sort by each field (they
+     * do it with the query hooks), and where its value of a record is read.
+     *
+     * @return array<string,array{filter:bool,sort:bool,value:Closure(Model):mixed}>
+     */
+    public function dataFields(string $model): array
+    {
+        if ($this->isOwn($model)) {
+            return [];
+        }
+
+        $fields = [];
+
+        foreach ($this->fields->fields($model) as $definition) {
+            $fields[$definition->code] = [
+                'filter' => $definition->filterable && ($definition->column !== null || $definition->isIndexed()),
+                'sort' => $this->sortable($definition),
+                'value' => fn (Model $record): mixed => $this->fields->value($record, $definition),
+            ];
+        }
+
+        return $fields;
     }
 
     private function filter(Builder $query, string $name, mixed $value): bool
