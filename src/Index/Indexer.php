@@ -144,8 +144,8 @@ final class Indexer
         return array_map(static fn (CustomField $field): array => [
             'id' => $field->id,
             'code' => $field->code,
-            'type' => $field->type,
-            'column' => $field->type->indexColumn(),
+            'type' => $field->valueType(),
+            'column' => $field->valueType()->indexColumn(),
             'multiple' => $field->type->isMultiple(),
             'per_site' => $field->per_site,
             'translatable' => $field->translatable,

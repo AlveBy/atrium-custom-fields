@@ -74,7 +74,7 @@ final class CustomQuery
         }
 
         $ids = $this->index($field)->where(function (QueryBuilder $index) use ($field, $operator, $value): void {
-            $column = $field->type->indexColumn();
+            $column = $field->valueType()->indexColumn();
 
             if (is_array($value)) {
                 $index->whereIn($column, $this->values($field, $value));
@@ -99,7 +99,7 @@ final class CustomQuery
         }
 
         $ids = $this->index($field)->where(function (QueryBuilder $index) use ($field, $min, $max): void {
-            $this->range($index, (string) $field->type->indexColumn(), $field, $min, $max);
+            $this->range($index, (string) $field->valueType()->indexColumn(), $field, $min, $max);
         });
 
         return $query->whereIn($query->getModel()->getQualifiedKeyName(), $ids, $boolean);
@@ -142,7 +142,7 @@ final class CustomQuery
             return $query->orderByRaw($this->nullsLast($query, $column))->orderBy($column, $direction);
         }
 
-        if (! $field->isIndexed() || ! $field->type->canBeSortable()) {
+        if (! $field->isIndexed() || ! $field->valueType()->canBeSortable()) {
             throw new LogicException("Custom field [{$code}] cannot be sorted by: tick \"Sortable\" on it.");
         }
 
@@ -161,7 +161,7 @@ final class CustomQuery
                 ->where($alias.'.locale', '=', $locale);
         });
 
-        $column = $alias.'.'.$field->type->indexColumn();
+        $column = $alias.'.'.$field->valueType()->indexColumn();
 
         return $query->orderByRaw($this->nullsLast($query, $column))->orderBy($column, $direction);
     }
@@ -223,7 +223,7 @@ final class CustomQuery
     {
         // The index holds a list of several as one option per row. A yes/no
         // is bound as 1 or 0 by the connection.
-        $type = $field->type === FieldType::MultiSelect ? FieldType::Select : $field->type;
+        $type = $field->type === FieldType::MultiSelect ? FieldType::Select : $field->valueType();
 
         return $type->normalize($value);
     }

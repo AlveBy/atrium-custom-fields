@@ -90,7 +90,14 @@ final class CustomFieldsExtension
                 ->tab($tab)
                 ->tabOrder(max(1, $definition->sort));
 
-            if ($hint = $definition->hintText()) {
+            $hint = (string) $definition->hintText();
+
+            if ($definition->type === FieldType::Formula) {
+                $field->disabled();
+                $hint = trim($hint.' '.__('atrium-custom-fields::custom-fields.computed'));
+            }
+
+            if ($hint !== '') {
                 $field->hint($hint);
             }
 
@@ -188,6 +195,11 @@ final class CustomFieldsExtension
 
             $value = $data[$field->code];
             unset($data[$field->code]);
+
+            // The record works a computed one out itself when it is saved.
+            if ($field->type === FieldType::Formula) {
+                continue;
+            }
 
             // A list keeps only the values it offers.
             if ($field->type === FieldType::MultiSelect && is_array($value)) {
@@ -339,7 +351,7 @@ final class CustomFieldsExtension
 
     private function sortable(CustomField $field): bool
     {
-        return $field->type->canBeSortable() && ($field->column !== null || ($field->sortable && $field->isIndexed()));
+        return $field->valueType()->canBeSortable() && ($field->column !== null || ($field->sortable && $field->isIndexed()));
     }
 
     private function formField(CustomField $definition): Field
@@ -347,8 +359,7 @@ final class CustomFieldsExtension
         $code = $definition->code;
         $options = $definition->optionList();
 
-        return match ($definition->type) {
-            FieldType::String => TextField::make($code)->maxLength(255),
+        return match ($definition->valueType()) {
             FieldType::Text => TextareaField::make($code),
             FieldType::Number => NumberField::make($code),
             FieldType::Decimal => NumberField::make($code)->decimals(2)->step(0.01),
@@ -359,12 +370,14 @@ final class CustomFieldsExtension
             FieldType::Link => BelongsToField::make($code)->model((string) $this->modules->modelClass((string) $definition->link_module)),
             FieldType::File => FileField::make($code),
             FieldType::Image => ImageField::make($code),
+            // A line, and a computed field whose result cannot be told yet.
+            default => TextField::make($code)->maxLength(255),
         };
     }
 
     private function column(CustomField $definition): Column
     {
-        return match ($definition->type) {
+        return match ($definition->valueType()) {
             FieldType::Boolean => BooleanColumn::make($definition->code),
             FieldType::Date => DateColumn::make($definition->code),
             FieldType::Image => ImageColumn::make($definition->code),

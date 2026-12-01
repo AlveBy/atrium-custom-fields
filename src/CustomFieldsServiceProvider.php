@@ -35,6 +35,7 @@ final class CustomFieldsServiceProvider extends ServiceProvider
         $this->app->singleton(CustomFields::class);
         $this->app->singleton(CustomQuery::class);
         $this->app->singleton(Indexer::class);
+        $this->app->singleton(Formulas::class);
     }
 
     public function boot(): void
@@ -100,6 +101,16 @@ final class CustomFieldsServiceProvider extends ServiceProvider
      */
     private function registerModelListeners(): void
     {
+        // The computed fields are written with the record itself, in the same
+        // query. Returns nothing: false would stop the save.
+        Event::listen('eloquent.saving: *', function (string $event, array $payload): void {
+            $record = $payload[0] ?? null;
+
+            if ($record instanceof Model) {
+                $this->app->make(Formulas::class)->compute($record);
+            }
+        });
+
         $sync = function (string $event, array $payload): void {
             $record = $payload[0] ?? null;
 

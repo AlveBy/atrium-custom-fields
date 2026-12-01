@@ -22,7 +22,9 @@ use Atrium\Admin\Traits\InteractsWithAdmin;
 use Atrium\Admin\Traits\Translatable;
 use Atrium\CustomFields\CustomFields;
 use Atrium\CustomFields\FieldType;
+use Atrium\CustomFields\Formulas;
 use Atrium\CustomFields\Support\ModuleList;
+use Atrium\Language\FormulaError;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use Spatie\Translatable\Attributes\Translatable as TranslatableColumns;
@@ -47,6 +49,8 @@ use Spatie\Translatable\Attributes\Translatable as TranslatableColumns;
  * @property bool $searchable
  * @property bool $show_in_list
  * @property string|null $column
+ * @property string|null $formula
+ * @property string|null $result what the formula comes to, a FieldType
  */
 // The columns go in the attribute, not in $translatable: that name is the
 // field's own "translatable" flag here.
@@ -59,7 +63,7 @@ class CustomField extends Model implements Administrable
 
     protected $fillable = [
         'module', 'code', 'type', 'label', 'hint', 'options', 'link_module', 'tab', 'sort', 'site_id',
-        'required', 'per_site', 'translatable', 'filterable', 'sortable', 'searchable', 'show_in_list',
+        'required', 'per_site', 'translatable', 'filterable', 'sortable', 'searchable', 'show_in_list', 'formula',
     ];
 
     /** @var list<string> */
@@ -89,10 +93,16 @@ class CustomField extends Model implements Administrable
         // Flags a type cannot have are dropped rather than refused: the form
         // and the API get a message from transformAdminData() first.
         static::saving(static function (self $field): void {
-            $type = $field->type;
-            $field->translatable = $field->translatable && $type->canBeTranslatable() && $field->column === null;
-            $field->per_site = $field->per_site && $field->column === null;
-            $field->searchable = $field->searchable && $type->canBeSearchable() && ! $field->per_site;
+            $computed = $field->type === FieldType::Formula;
+            $field->formula = $computed ? $field->formula : null;
+            $field->result = $computed ? $field->resultType()?->value : null;
+            // A computed field takes the flags of what it comes to, and none
+            // that is about typing a value in.
+            $type = $field->valueType();
+            $field->translatable = $field->translatable && ! $computed && $type->canBeTranslatable() && $field->column === null;
+            $field->per_site = $field->per_site && ! $computed && $field->column === null;
+            $field->required = $field->required && ! $computed;
+            $field->searchable = $field->searchable && ! $computed && $type->canBeSearchable() && ! $field->per_site;
             $field->filterable = $field->filterable && $type->indexColumn() !== null;
             $field->sortable = $field->sortable && $type->canBeSortable();
             $field->link_module = $type === FieldType::Link ? $field->link_module : null;
@@ -114,7 +124,34 @@ class CustomField extends Model implements Administrable
      */
     public function isIndexed(): bool
     {
-        return ($this->filterable || $this->sortable) && $this->type->indexColumn() !== null && $this->column === null;
+        return ($this->filterable || $this->sortable) && $this->valueType()->indexColumn() !== null && $this->column === null;
+    }
+
+    /**
+     * The type of the values the field holds: its own, or for a computed one
+     * what its formula comes to (a line while that cannot be told).
+     */
+    public function valueType(): FieldType
+    {
+        return $this->type === FieldType::Formula
+            ? (FieldType::tryFrom((string) $this->result) ?? FieldType::String)
+            : $this->type;
+    }
+
+    /** What the formula comes to over the module's fields as they are now. */
+    private function resultType(): ?FieldType
+    {
+        $model = app(ModuleList::class)->modelClass((string) $this->module);
+
+        if ($model === null) {
+            return null;
+        }
+
+        try {
+            return app(Formulas::class)->type($model, (string) $this->formula);
+        } catch (FormulaError) {
+            return null;
+        }
     }
 
     public function labelText(?string $locale = null): string
@@ -267,6 +304,8 @@ class CustomField extends Model implements Administrable
             SelectField::make('type')->label($t('fields.type'))->fromEnum(FieldType::class)->required()
                 ->default(FieldType::String->value)->hint($t('hints.fixed')),
             TextareaField::make('options')->label($t('fields.options'))->rows(6)->hint($t('hints.options')),
+            TextareaField::make('formula')->label($t('fields.formula'))->rows(3)->maxLength(2000)
+                ->hint($t('hints.formula')),
             SelectField::make('link_module')->label($t('fields.link_module'))->options($modules->options())
                 ->hint($t('hints.link_module')),
             TextField::make('hint')->label($t('fields.hint')),
@@ -360,6 +399,34 @@ class CustomField extends Model implements Administrable
 
         if ($type !== null) {
             $flag = fn (string $key): bool => filter_var($data[$key] ?? $this->getAttribute($key), FILTER_VALIDATE_BOOLEAN);
+            // A formula is filtered and sorted by what it comes to, and each
+            // of those can be, as a line can.
+            $holds = $type === FieldType::Formula ? FieldType::String : $type;
+
+            if ($type === FieldType::Formula) {
+                // A formula that was cleared arrives as null: not the same as
+                // one that was not sent.
+                $source = trim((string) (array_key_exists('formula', $data) ? $data['formula'] : $this->formula));
+                $model = $modules->modelClass((string) ($data['module'] ?? $this->module));
+
+                if ($source === '') {
+                    $errors['formula'] = $t('formula_required');
+                } elseif ($model !== null) {
+                    try {
+                        if (app(Formulas::class)->type($model, $source) === null) {
+                            $errors['formula'] = $t('formula_result');
+                        }
+                    } catch (FormulaError $error) {
+                        $errors['formula'] = $error->problem()->message();
+                    }
+                }
+
+                foreach (['required', 'per_site'] as $key) {
+                    if ($flag($key)) {
+                        $errors[$key] = $t('formula_value');
+                    }
+                }
+            }
 
             if ($flag('translatable') && ! $type->canBeTranslatable()) {
                 $errors['translatable'] = $t('translatable');
@@ -372,11 +439,11 @@ class CustomField extends Model implements Administrable
                 }
             }
 
-            if ($flag('filterable') && $type->indexColumn() === null) {
+            if ($flag('filterable') && $holds->indexColumn() === null) {
                 $errors['filterable'] = $t('filterable');
             }
 
-            if ($flag('sortable') && ! $type->canBeSortable()) {
+            if ($flag('sortable') && ! $holds->canBeSortable()) {
                 $errors['sortable'] = $t('sortable');
             }
 

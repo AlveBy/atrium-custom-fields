@@ -13,6 +13,7 @@ use Atrium\Brands\Models\Brand;
 use Atrium\Catalog\Models\Product;
 use Atrium\CustomFields\CustomFields;
 use Atrium\CustomFields\CustomFieldsServiceProvider;
+use Atrium\CustomFields\Formulas;
 use Atrium\CustomFields\Index\Indexer;
 use Atrium\CustomFields\Query\CustomQuery;
 use Atrium\CustomFields\Support\ModuleList;
@@ -39,6 +40,7 @@ final class ProviderTest extends TestCase
             'values' => [CustomFields::class],
             'queries' => [CustomQuery::class],
             'index' => [Indexer::class],
+            'formulas' => [Formulas::class],
         ];
     }
 

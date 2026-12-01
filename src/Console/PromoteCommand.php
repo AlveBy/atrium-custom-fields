@@ -59,6 +59,12 @@ final class PromoteCommand extends Command
             return self::SUCCESS;
         }
 
+        if ($field->type === FieldType::Formula) {
+            $this->error('A computed field is not moved: its value stays with the other custom values.');
+
+            return self::FAILURE;
+        }
+
         if ($field->translatable || $field->per_site || $field->type->isMultiple() || $field->type->indexColumn() === null) {
             $this->error('Only a single value of one language and every site fits a column: not a translatable, per-site, multiple, text or file field.');
 

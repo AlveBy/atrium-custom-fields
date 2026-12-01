@@ -12,6 +12,7 @@ return [
     'create' => 'Aggiungi un campo',
     'button' => 'Campi (:count)',
     'all_sites' => 'Tutti i siti',
+    'computed' => 'Calcolato da una formula al salvataggio del record.',
     'types' => [
         'string' => 'Riga',
         'text' => 'Testo',
@@ -24,6 +25,7 @@ return [
         'link' => 'Collegamento a un record',
         'file' => 'File',
         'image' => 'Immagine',
+        'formula' => 'Formula',
     ],
     'fields' => [
         'module' => 'Modulo',
@@ -31,6 +33,7 @@ return [
         'code' => 'Codice',
         'type' => 'Tipo',
         'options' => 'Opzioni',
+        'formula' => 'Formula',
         'link_module' => 'Modulo collegato',
         'hint' => 'Suggerimento',
         'tab' => 'Scheda',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Non si può cambiare dopo la creazione del campo.',
         'code' => 'Lettere latine, cifre e _, iniziando con una lettera: il nome del campo nell\'API, nei filtri e nei template.',
         'options' => 'Un\'opzione per riga: valore = Etichetta, o solo l\'etichetta.',
+        'formula' => 'Per una formula: calcolata dagli altri campi del record tramite i loro codici, per esempio price * quantity. Non legge un\'altra formula né un campo diverso per ogni sito.',
         'link_module' => 'Per un collegamento: il modulo ai cui record punta.',
         'tab' => 'La scheda del modulo, propria o aggiunta sotto «Schede»; se manca, il campo va sulla prima.',
         'filterable' => 'Filtri e conteggi di un pannello negozio: i valori vengono copiati in un indice veloce.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Indica le opzioni, una per riga.',
         'link_module' => 'Scegli il modulo a cui punta il collegamento.',
         'promoted' => 'Il campo è nella colonna :column: un valore per tutte le lingue e i siti.',
+        'formula_required' => 'Scrivi la formula.',
+        'formula_result' => 'La formula deve dare un numero, un testo, una data o sì / no.',
+        'formula_value' => 'Un campo calcolato è un solo valore dato dalla sua formula: non può essere obbligatorio né diverso per ogni sito.',
     ],
     'tabs' => [
         'module' => 'Schede proprie',

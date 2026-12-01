@@ -12,6 +12,7 @@ return [
     'create' => 'Dodaj pole',
     'button' => 'Pola (:count)',
     'all_sites' => 'Wszystkie witryny',
+    'computed' => 'Liczone formułą przy zapisie rekordu.',
     'types' => [
         'string' => 'Wiersz',
         'text' => 'Tekst',
@@ -24,6 +25,7 @@ return [
         'link' => 'Powiązanie z rekordem',
         'file' => 'Plik',
         'image' => 'Obraz',
+        'formula' => 'Formuła',
     ],
     'fields' => [
         'module' => 'Moduł',
@@ -31,6 +33,7 @@ return [
         'code' => 'Kod',
         'type' => 'Typ',
         'options' => 'Opcje',
+        'formula' => 'Formuła',
         'link_module' => 'Moduł powiązania',
         'hint' => 'Podpowiedź',
         'tab' => 'Zakładka',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Nie zmienia się po utworzeniu pola.',
         'code' => 'Litery łacińskie, cyfry i _, na początku litera: nazwa pola w API, filtrach i szablonach.',
         'options' => 'Jedna opcja w wierszu: wartość = Etykieta, albo sama etykieta.',
+        'formula' => 'Dla formuły: liczona z pozostałych pól rekordu według ich kodów, na przykład price * quantity. Nie czyta innej formuły ani pola osobnego dla każdej witryny.',
         'link_module' => 'Dla powiązania: moduł, którego rekordy wskazuje.',
         'tab' => 'Zakładka formularza modułu, własna lub dodana w „Zakładkach”; jeśli jej nie ma, pole trafi na pierwszą.',
         'filterable' => 'Filtry i liczniki panelu sklepu: wartości są kopiowane do szybkiego indeksu.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Podaj opcje, po jednej w wierszu.',
         'link_module' => 'Wybierz moduł, na który wskazuje powiązanie.',
         'promoted' => 'Pole leży w kolumnie :column: jedna wartość dla wszystkich języków i witryn.',
+        'formula_required' => 'Wpisz formułę.',
+        'formula_result' => 'Formuła musi dawać liczbę, tekst, datę albo tak / nie.',
+        'formula_value' => 'Pole obliczane to jedna wartość wyliczona formułą: nie może być wymagane ani osobne dla każdej witryny.',
     ],
     'tabs' => [
         'module' => 'Własne zakładki',

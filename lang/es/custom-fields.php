@@ -12,6 +12,7 @@ return [
     'create' => 'Añadir un campo',
     'button' => 'Campos (:count)',
     'all_sites' => 'Todos los sitios',
+    'computed' => 'Se calcula con una fórmula al guardar el registro.',
     'types' => [
         'string' => 'Línea',
         'text' => 'Texto',
@@ -24,6 +25,7 @@ return [
         'link' => 'Enlace a un registro',
         'file' => 'Archivo',
         'image' => 'Imagen',
+        'formula' => 'Fórmula',
     ],
     'fields' => [
         'module' => 'Módulo',
@@ -31,6 +33,7 @@ return [
         'code' => 'Código',
         'type' => 'Tipo',
         'options' => 'Opciones',
+        'formula' => 'Fórmula',
         'link_module' => 'Módulo enlazado',
         'hint' => 'Ayuda',
         'tab' => 'Pestaña',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'No se puede cambiar una vez creado el campo.',
         'code' => 'Letras latinas, cifras y _, empezando por una letra: el nombre del campo en la API, los filtros y las plantillas.',
         'options' => 'Una opción por línea: valor = Etiqueta, o solo la etiqueta.',
+        'formula' => 'Para una fórmula: se calcula a partir de los demás campos del registro por sus códigos, por ejemplo price * quantity. No lee otra fórmula ni un campo distinto en cada sitio.',
         'link_module' => 'Para un enlace: el módulo a cuyos registros apunta.',
         'tab' => 'La pestaña del formulario del módulo, propia o añadida en «Pestañas»; si no existe, el campo va a la primera.',
         'filterable' => 'Filtros y recuentos de un panel de tienda: los valores se copian a un índice rápido.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Indique las opciones, una por línea.',
         'link_module' => 'Elija el módulo al que apunta el enlace.',
         'promoted' => 'El campo está en la columna :column: un valor para todos los idiomas y sitios.',
+        'formula_required' => 'Escriba la fórmula.',
+        'formula_result' => 'La fórmula debe dar un número, un texto, una fecha o sí / no.',
+        'formula_value' => 'Un campo calculado es un solo valor que da su fórmula: no puede ser obligatorio ni distinto en cada sitio.',
     ],
     'tabs' => [
         'module' => 'Pestañas propias',

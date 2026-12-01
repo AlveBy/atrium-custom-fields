@@ -26,6 +26,7 @@ enum FieldType: string
     case Link = 'link';
     case File = 'file';
     case Image = 'image';
+    case Formula = 'formula';
 
     public function label(): string
     {
@@ -34,7 +35,8 @@ enum FieldType: string
 
     /**
      * The index column the value goes to, or null when the type cannot be
-     * filtered or sorted by (long text, files).
+     * filtered or sorted by (long text, files). A formula holds what its
+     * result is: ask CustomField::valueType() first.
      */
     public function indexColumn(): ?string
     {
@@ -42,7 +44,7 @@ enum FieldType: string
             self::String, self::Select, self::MultiSelect => 'value_str',
             self::Number, self::Decimal, self::Boolean, self::Link => 'value_num',
             self::Date => 'value_date',
-            self::Text, self::File, self::Image => null,
+            self::Text, self::File, self::Image, self::Formula => null,
         };
     }
 

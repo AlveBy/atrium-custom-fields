@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Atrium\CustomFields\Console;
 
 use Atrium\CustomFields\CustomFields;
+use Atrium\CustomFields\FieldType;
+use Atrium\CustomFields\Formulas;
 use Atrium\CustomFields\Index\Indexer;
 use Atrium\CustomFields\Support\ModuleList;
 use Illuminate\Console\Command;
@@ -20,9 +22,9 @@ final class ReindexCommand extends Command
                             {module? : A module (model class, morph alias or admin key); every module by default}
                             {--field= : Only this field (its code)}';
 
-    protected $description = 'Rebuild the filter index of the custom fields';
+    protected $description = 'Work the computed custom fields out again and rebuild the filter index';
 
-    public function handle(CustomFields $fields, Indexer $indexer, ModuleList $modules): int
+    public function handle(CustomFields $fields, Indexer $indexer, ModuleList $modules, Formulas $formulas): int
     {
         $fields->flush();
         $module = $this->argument('module');
@@ -55,6 +57,14 @@ final class ReindexCommand extends Command
                 $this->error("No custom field [{$code}] in [{$model}].");
 
                 return self::FAILURE;
+            }
+
+            // Before the index reads the values: records written past the
+            // model, and formulas over today's date, are brought up to date.
+            foreach ($only === null ? $fields->all($model) : [$only] as $field) {
+                if ($field->type === FieldType::Formula) {
+                    $formulas->recompute($model, $field);
+                }
             }
 
             $count = $indexer->reindex($model, $only);

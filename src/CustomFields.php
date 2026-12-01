@@ -12,6 +12,7 @@ namespace Atrium\CustomFields;
 use Atrium\Admin\Support\ContentLanguages;
 use Atrium\Admin\Support\Sites;
 use Atrium\CustomFields\Index\Indexer;
+use Atrium\CustomFields\Jobs\RecomputeField;
 use Atrium\CustomFields\Jobs\ReindexField;
 use Atrium\CustomFields\Models\CustomField;
 use Atrium\CustomFields\Models\CustomFieldTab;
@@ -210,7 +211,7 @@ final class CustomFields
 
     public function write(Model $record, CustomField $field, mixed $value, ?string $locale = null, ?int $site = null): void
     {
-        $type = $field->type;
+        $type = $field->valueType();
 
         if ($field->column !== null) {
             $record->setAttribute($field->column, $type->normalize($value));
@@ -348,7 +349,11 @@ final class CustomFields
             ? $field->isIndexed()
             : $field->wasChanged(['filterable', 'sortable', 'per_site', 'translatable', 'column', 'options']);
 
-        if ($indexChanged) {
+        // A new formula, or one that comes to something else: every record's
+        // value is worked out again, and the index with it.
+        if ($field->type === FieldType::Formula && ($field->wasRecentlyCreated || $field->wasChanged(['formula', 'result']))) {
+            RecomputeField::dispatch($field->id);
+        } elseif ($indexChanged) {
             ReindexField::dispatch($field->id);
         }
     }

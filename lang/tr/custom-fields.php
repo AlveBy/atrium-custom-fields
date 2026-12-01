@@ -12,6 +12,7 @@ return [
     'create' => 'Alan ekle',
     'button' => 'Alanlar (:count)',
     'all_sites' => 'Tüm siteler',
+    'computed' => 'Kayıt kaydedilirken formülle hesaplanır.',
     'types' => [
         'string' => 'Satır',
         'text' => 'Metin',
@@ -24,6 +25,7 @@ return [
         'link' => 'Kayda bağlantı',
         'file' => 'Dosya',
         'image' => 'Görsel',
+        'formula' => 'Formül',
     ],
     'fields' => [
         'module' => 'Modül',
@@ -31,6 +33,7 @@ return [
         'code' => 'Kod',
         'type' => 'Tür',
         'options' => 'Seçenekler',
+        'formula' => 'Formül',
         'link_module' => 'Bağlı modül',
         'hint' => 'İpucu',
         'tab' => 'Sekme',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Alan oluşturulduktan sonra değişmez.',
         'code' => 'Latin harfler, rakamlar ve _, harfle başlar: alanın API, filtreler ve şablonlardaki adı.',
         'options' => 'Satır başına bir seçenek: değer = Etiket, ya da yalnızca etiket.',
+        'formula' => 'Formül için: kaydın diğer alanlarından kodlarıyla hesaplanır, örneğin price * quantity. Başka bir formülü ve siteye göre değişen alanı okumaz.',
         'link_module' => 'Bağlantı için: kayıtlarını gösterdiği modül.',
         'tab' => 'Modül formunun sekmesi, kendisinin ya da «Sekmeler»de eklenen; yoksa alan ilk sekmeye gider.',
         'filterable' => 'Mağaza panelinin filtreleri ve sayıları: değerler hızlı bir dizine kopyalanır.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Seçenekleri satır başına bir tane yazın.',
         'link_module' => 'Bağlantının gösterdiği modülü seçin.',
         'promoted' => 'Alan :column sütununda: tüm diller ve siteler için tek değer.',
+        'formula_required' => 'Formülü yazın.',
+        'formula_result' => 'Formül bir sayı, metin, tarih veya evet / hayır vermelidir.',
+        'formula_value' => 'Hesaplanan alan, formülünün verdiği tek bir değerdir: zorunlu veya siteye göre ayrı olamaz.',
     ],
     'tabs' => [
         'module' => 'Özel sekmeler',

@@ -130,6 +130,28 @@ final class SiteDataTest extends TestCase
         $this->assertSame(['Anvil'], $this->titles([new Condition('weight', [], '1', null)], 'made'));
     }
 
+    public function test_the_data_blocks_show_filter_and_sort_by_a_computed_field(): void
+    {
+        $this->field('total', 'formula', ['formula' => 'price * 2', 'filterable' => true, 'sortable' => true]);
+        $this->field('pitch', 'formula', ['formula' => 'name & "!"', 'sort' => 600]);
+
+        foreach (['Anvil' => 30, 'Brush' => 2, 'Cup' => 5] as $name => $price) {
+            $this->product($name)->update(['price' => $price]);
+        }
+
+        $this->assertSame(['Cup', 'Anvil'], $this->titles([new Condition('total', [], '6', null)], 'total'));
+        $this->assertSame(['Anvil', 'Cup', 'Brush'], $this->titles(sort: 'total', descending: true));
+
+        $fields = $this->source()->fields();
+        $this->assertSame([true, true], [$fields['total']->filterable, $fields['total']->sortable]);
+        $this->assertSame([false, false], [$fields['pitch']->filterable, $fields['pitch']->sortable]);
+
+        $first = $this->source()->items(new Selection(sort: Selection::BY_TITLE, show: ['total', 'pitch']))->items()[0];
+        $lines = array_column($first->lines, 'value', 'label');
+        $this->assertSame(60.0, (float) $lines['Total']);
+        $this->assertSame('Anvil!', $lines['Pitch']);
+    }
+
     public function test_a_card_shows_the_custom_values_by_their_names(): void
     {
         $this->field('weight', 'decimal', ['sort' => 1]);

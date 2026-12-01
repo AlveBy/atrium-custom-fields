@@ -12,6 +12,7 @@ return [
     'create' => 'Maydon qo\'shish',
     'button' => 'Maydonlar (:count)',
     'all_sites' => 'Barcha saytlar',
+    'computed' => 'Yozuv saqlanganda formula bo‘yicha hisoblanadi.',
     'types' => [
         'string' => 'Satr',
         'text' => 'Matn',
@@ -24,6 +25,7 @@ return [
         'link' => 'Yozuvga havola',
         'file' => 'Fayl',
         'image' => 'Rasm',
+        'formula' => 'Formula',
     ],
     'fields' => [
         'module' => 'Modul',
@@ -31,6 +33,7 @@ return [
         'code' => 'Kodi',
         'type' => 'Turi',
         'options' => 'Variantlar',
+        'formula' => 'Formula',
         'link_module' => 'Havola moduli',
         'hint' => 'Izoh',
         'tab' => 'Yorliq',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Maydon yaratilgandan keyin o\'zgarmaydi.',
         'code' => 'Lotin harflari, raqamlar va _, birinchisi harf: maydonning API, filtrlar va shablonlardagi nomi.',
         'options' => 'Har qatorda bitta variant: qiymat = Yorliq, yoki faqat yorliq.',
+        'formula' => 'Formula uchun: yozuvning boshqa maydonlaridan ularning kodlari bo‘yicha hisoblanadi, masalan price * quantity. Boshqa formulalarni va har bir sayt uchun alohida maydonlarni o‘qimaydi.',
         'link_module' => 'Havola uchun: yozuvlarini ko\'rsatadigan modul.',
         'tab' => 'Modul shaklining yorligʻi, oʻziniki yoki «Yorliqlar»da qoʻshilgan; bunday yorliq boʻlmasa, maydon birinchisiga tushadi.',
         'filterable' => 'Do\'kon panelining filtrlari va hisoblagichlari: qiymatlar tezkor indeksga ko\'chiriladi.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Variantlarni har qatorga bittadan yozing.',
         'link_module' => 'Havola olib boradigan modulni tanlang.',
         'promoted' => 'Maydon :column ustunida: barcha tillar va saytlar uchun bitta qiymat.',
+        'formula_required' => 'Formulani yozing.',
+        'formula_result' => 'Formula son, matn, sana yoki ha / yo‘q berishi kerak.',
+        'formula_value' => 'Hisoblanadigan maydon — formula hisoblaydigan bitta qiymat: u majburiy ham, har bir sayt uchun alohida ham bo‘lolmaydi.',
     ],
     'tabs' => [
         'module' => 'Oʻz yorliqlari',

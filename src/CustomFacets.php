@@ -89,7 +89,7 @@ final class CustomFacets
                 $row = $base->toBase()->reorder()->selectRaw('min('.$this->wrap($column).') as min_value, max('.$this->wrap($column).') as max_value')->first();
             } else {
                 $this->assertIndexed($field);
-                $column = $field->type->indexColumn();
+                $column = $field->valueType()->indexColumn();
                 $row = $this->queries()->index($field)
                     ->whereIn('entity_id', $this->ids($base))
                     ->reorder()
@@ -123,7 +123,7 @@ final class CustomFacets
                 ->get();
         } else {
             $this->assertIndexed($field);
-            $column = $field->type->indexColumn();
+            $column = $field->valueType()->indexColumn();
             $rows = $this->queries()->index($field)
                 ->reorder()
                 ->select($column.' as facet_value', DB::raw('count(*) as facet_count'))
@@ -174,7 +174,7 @@ final class CustomFacets
             return null;
         }
 
-        return match ($field->type) {
+        return match ($field->valueType()) {
             FieldType::Number, FieldType::Link => (int) $value,
             FieldType::Decimal => (float) $value,
             // "1", 1 or "1.000000" (a decimal column read as text).

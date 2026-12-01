@@ -37,6 +37,8 @@ final class FieldTypeTest extends TestCase
             'link' => [FieldType::Link, 'Link to a record', 'value_num', false, false, false, false, true],
             'file' => [FieldType::File, 'File', null, false, false, false, false, false],
             'image' => [FieldType::Image, 'Image', null, false, false, false, false, false],
+            // What it comes to says the rest: CustomField::valueType().
+            'formula' => [FieldType::Formula, 'Formula', null, false, false, false, false, false],
         ];
     }
 

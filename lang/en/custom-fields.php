@@ -12,6 +12,7 @@ return [
     'create' => 'Add a field',
     'button' => 'Fields (:count)',
     'all_sites' => 'All sites',
+    'computed' => 'Worked out by a formula when the record is saved.',
     'types' => [
         'string' => 'Line',
         'text' => 'Text',
@@ -24,6 +25,7 @@ return [
         'link' => 'Link to a record',
         'file' => 'File',
         'image' => 'Image',
+        'formula' => 'Formula',
     ],
     'fields' => [
         'module' => 'Module',
@@ -31,6 +33,7 @@ return [
         'code' => 'Code',
         'type' => 'Type',
         'options' => 'Options',
+        'formula' => 'Formula',
         'link_module' => 'Linked module',
         'hint' => 'Hint',
         'tab' => 'Tab',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Cannot be changed once the field exists.',
         'code' => 'Latin letters, digits and _, starting with a letter: the name of the field in the API, filters and templates.',
         'options' => 'One option per line: value = Label, or just the label.',
+        'formula' => 'For a formula: counted from the other fields of the record by their codes, for example price * quantity. It does not read another formula or a field that differs between sites.',
         'link_module' => 'For a link: the module whose records it points to.',
         'tab' => 'The tab of the module\'s form, its own or one added under Tabs; if the form has no such tab, the field goes to the first one.',
         'filterable' => 'Filters and facet counts of a shop panel: the values are copied into a fast index.',
@@ -67,6 +71,9 @@ return [
         'options' => 'List the options, one per line.',
         'link_module' => 'Choose the module the link points to.',
         'promoted' => 'The field lives in the column :column: one value for every language and site.',
+        'formula_required' => 'Write the formula.',
+        'formula_result' => 'The formula must come to a number, a text, a date or yes / no.',
+        'formula_value' => 'A computed field is one value worked out by its formula: it cannot be required or per site.',
     ],
     'tabs' => [
         'module' => 'Custom tabs',

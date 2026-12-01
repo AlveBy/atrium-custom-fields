@@ -12,6 +12,7 @@ return [
     'create' => 'Adicionar campo',
     'button' => 'Campos (:count)',
     'all_sites' => 'Todos os sites',
+    'computed' => 'Calculado por uma fórmula ao salvar o registro.',
     'types' => [
         'string' => 'Linha',
         'text' => 'Texto',
@@ -24,6 +25,7 @@ return [
         'link' => 'Vínculo com um registro',
         'file' => 'Arquivo',
         'image' => 'Imagem',
+        'formula' => 'Fórmula',
     ],
     'fields' => [
         'module' => 'Módulo',
@@ -31,6 +33,7 @@ return [
         'code' => 'Código',
         'type' => 'Tipo',
         'options' => 'Opções',
+        'formula' => 'Fórmula',
         'link_module' => 'Módulo vinculado',
         'hint' => 'Dica',
         'tab' => 'Aba',
@@ -47,6 +50,7 @@ return [
         'fixed' => 'Não pode mudar depois que o campo existe.',
         'code' => 'Letras latinas, dígitos e _, começando com letra: o nome do campo na API, nos filtros e nos templates.',
         'options' => 'Uma opção por linha: valor = Rótulo, ou só o rótulo.',
+        'formula' => 'Para uma fórmula: calculada a partir dos outros campos do registro pelos códigos, por exemplo price * quantity. Ela não lê outra fórmula nem um campo diferente em cada site.',
         'link_module' => 'Para um vínculo: o módulo cujos registros ele aponta.',
         'tab' => 'A aba do formulário do módulo, própria ou adicionada em «Abas»; se não existir, o campo vai para a primeira.',
         'filterable' => 'Filtros e contagens de um painel de loja: os valores são copiados para um índice rápido.',
@@ -67,6 +71,9 @@ return [
         'options' => 'Informe as opções, uma por linha.',
         'link_module' => 'Escolha o módulo para o qual o vínculo aponta.',
         'promoted' => 'O campo está na coluna :column: um valor para todos os idiomas e sites.',
+        'formula_required' => 'Escreva a fórmula.',
+        'formula_result' => 'A fórmula precisa resultar em número, texto, data ou sim / não.',
+        'formula_value' => 'Um campo calculado é um único valor dado pela fórmula: não pode ser obrigatório nem diferente em cada site.',
     ],
     'tabs' => [
         'module' => 'Abas próprias',

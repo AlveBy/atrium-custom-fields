@@ -160,6 +160,19 @@ final class PromoteTest extends TestCase
         $this->assertSame('{"weight":2.0}', $this->storedJson('Apple'));
     }
 
+    public function test_a_computed_field_stays_in_the_json(): void
+    {
+        $this->field('spec', 'formula', ['formula' => 'price', 'filterable' => true]);
+        $this->product('Apple');
+
+        $this->artisan('atrium:custom-fields:promote', ['module' => Product::class, 'code' => 'spec'])
+            ->expectsOutputToContain('A computed field is not moved')
+            ->doesntExpectOutputToContain('Only a single value')
+            ->assertFailed();
+        $this->assertFalse(Schema::hasColumn('catalog_products', 'spec'));
+        $this->assertNull($this->fields()->fieldOrFail(Product::class, 'spec')->column);
+    }
+
     public function test_an_unknown_module_or_field_is_refused(): void
     {
         $this->field('weight', 'decimal', ['filterable' => true]);

@@ -52,6 +52,21 @@ final class ApiTest extends TestCase
         $this->assertSame(['Plum'], $names('search=juic'));
     }
 
+    public function test_the_api_gives_a_computed_value_and_takes_none(): void
+    {
+        $this->field('total', 'formula', ['formula' => 'price * 2', 'filterable' => true]);
+        $token = $this->token(['catalog_products.view', 'catalog_products.create'], ['catalog_products:read', 'catalog_products:write']);
+
+        $this->withToken($token)->postJson('/api/v1/catalog_products', ['name' => 'Apple', 'active' => true, 'price' => 4, 'total' => 999])
+            ->assertCreated()
+            ->assertJsonPath('data.total', 8);
+        $this->withToken($token)->getJson('/api/v1/catalog_products?filter[total]=8')->assertOk()->assertJsonPath('data.0.name', 'Apple');
+
+        $module = $this->app->make(ApiDocumentation::class)->modules(['catalog_products'])['catalog_products'];
+        $total = collect($module['fields'])->firstWhere('name', 'total');
+        $this->assertStringContainsString(__('atrium-custom-fields::custom-fields.computed'), (string) json_encode($total, JSON_UNESCAPED_UNICODE));
+    }
+
     public function test_the_docs_and_the_mcp_schema_list_the_fields(): void
     {
         $this->field('color', 'select', ['options' => ['en' => "red = Red\nblue = Blue"], 'filterable' => true]);

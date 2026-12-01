@@ -17,6 +17,7 @@ use Atrium\Catalog\Models\Product;
 use Atrium\CustomFields\CustomFields;
 use Atrium\CustomFields\CustomFieldsServiceProvider;
 use Atrium\CustomFields\Models\CustomField;
+use Atrium\Language\LanguageServiceProvider;
 use Atrium\Theme\ThemeServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -52,6 +53,7 @@ abstract class TestCase extends Orchestra
             ZiggyServiceProvider::class,
             McpServiceProvider::class,
             AtriumServiceProvider::class,
+            LanguageServiceProvider::class,
             ThemeServiceProvider::class,
             CatalogServiceProvider::class,
             BrandsServiceProvider::class,
