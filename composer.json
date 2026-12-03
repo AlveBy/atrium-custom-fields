@@ -44,6 +44,8 @@
     },
     "extra": {
         "atrium": {
+            "title": "atrium-custom-fields::custom-fields.module",
+            "menu": {"icon": "tool"},
             "resources": [
                 "Atrium\\CustomFields\\Models\\CustomField",
                 "Atrium\\CustomFields\\Models\\CustomFieldTab"
