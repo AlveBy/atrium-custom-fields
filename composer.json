@@ -20,12 +20,12 @@
     "require": {
         "php": "^8.3",
         "illuminate/support": "^13.0",
-        "alveby/atrium": "^0.4",
-        "alveby/atrium-language": "^0.4"
+        "alveby/atrium": "^0.5",
+        "alveby/atrium-language": "^0.5"
     },
     "require-dev": {
-        "alveby/atrium-catalog": "^0.4",
-        "alveby/atrium-brands": "^0.4",
+        "alveby/atrium-catalog": "^0.5",
+        "alveby/atrium-brands": "^0.5",
         "orchestra/testbench": "^11.0",
         "phpunit/phpunit": "^12.5"
     },
@@ -59,7 +59,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     },
     "minimum-stability": "dev",
